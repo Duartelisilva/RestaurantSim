@@ -1,4 +1,5 @@
 using RestaurantSim.Domain.Floor;
+using RestaurantSim.Domain.Movement;
 
 namespace RestaurantSim.Domain.Staff;
 
@@ -68,6 +69,9 @@ public sealed class StaffMember
         get => _homePosition ?? _position;
         init => _homePosition = value;
     }
+
+    // The walk in progress, if any (null when standing). `Position` follows it step by step.
+    public ActiveWalk? Walk { get; set; }
 
     private GridPosition _position;
     private GridPosition? _homePosition;

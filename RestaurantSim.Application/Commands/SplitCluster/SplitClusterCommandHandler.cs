@@ -51,6 +51,9 @@ public sealed class SplitClusterCommandHandler : IRequestHandler<SplitClusterCom
         if (moves is null)
             return Result.Failure($"Cluster {request.ClusterId} cannot be split yet: a table's home position is occupied.");
 
+        if (!MovementGuards.TablesCanSlide(restaurant, moves))
+            return Result.Failure($"Cluster {request.ClusterId} cannot be split yet: a person is in the way of the tables.");
+
         // ---- everything checked; commit ----
         var durationTicks = TableMoveTiming.DurationTicks(moves, config);
         var arrivalTick = restaurant.SimulationTick + durationTicks;

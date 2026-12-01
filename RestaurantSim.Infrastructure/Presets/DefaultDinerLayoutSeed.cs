@@ -83,7 +83,7 @@ public static class DefaultDinerLayoutSeed
     private static Dictionary<StaffRole, IReadOnlyList<GridPosition>> StaffSpots() => new()
     {
         [StaffRole.Host] = new[] { new GridPosition(8, 3) },
-        [StaffRole.Waiter] = new[] { new GridPosition(5, 3), new GridPosition(5, 4) },
+        [StaffRole.Waiter] = new[] { new GridPosition(6, 3), new GridPosition(6, 4) }, // x = 5 stays open: it is the way into the walkway
         [StaffRole.Cook] = new[] { new GridPosition(0, 5), new GridPosition(1, 5), new GridPosition(3, 5) },
         [StaffRole.HeadChef] = new[] { new GridPosition(4, 5) },
         [StaffRole.Busser] = new[] { new GridPosition(6, 5) }

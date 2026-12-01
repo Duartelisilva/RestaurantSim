@@ -43,7 +43,7 @@ public class DefaultDinerStaffSpotsTests
         var spots = DefaultDinerLayoutSeed.Create().StaffSpots;
 
         spots[StaffRole.Host].Should().Equal(new GridPosition(8, 3));
-        spots[StaffRole.Waiter].Should().Equal(new GridPosition(5, 3), new GridPosition(5, 4));
+        spots[StaffRole.Waiter].Should().Equal(new GridPosition(6, 3), new GridPosition(6, 4));
         spots[StaffRole.HeadChef].Should().Equal(new GridPosition(4, 5));
         spots[StaffRole.Busser].Should().Equal(new GridPosition(6, 5));
         spots[StaffRole.Cook].Should().Equal(new GridPosition(0, 5), new GridPosition(1, 5), new GridPosition(3, 5));

@@ -4,6 +4,7 @@ using RestaurantSim.Application.Commands.CreateRestaurant;
 using RestaurantSim.Domain;
 using RestaurantSim.Domain.Abstractions;
 using RestaurantSim.Domain.Floor;
+using RestaurantSim.Domain.Movement;
 using RestaurantSim.Domain.Scheduling;
 using RestaurantSim.Domain.Staff;
 using Xunit;
@@ -148,6 +149,40 @@ public class CreateRestaurantCommandHandlerTests
             ("Waiter 1", new GridPosition(5, 3)),
             ("Waiter 2", new GridPosition(5, 4)));
         savedRestaurant.StaffRoster.Staff.Should().OnlyContain(s => s.Position == s.HomePosition);
+    }
+
+    [Fact]
+    public async Task Handle_EveryStaffMemberStartsStandingOnTheirSpot_BlockingItAsync()
+    {
+        _presetRepository.GetAsync("default_diner", Arg.Any<CancellationToken>()).Returns(BuildConfig());
+        _layoutRepository.GetByIdAsync("default_diner_layout", Arg.Any<CancellationToken>()).Returns(BuildLayout());
+
+        Restaurant? savedRestaurant = null;
+        await _repository.SaveAsync(Arg.Do<Restaurant>(r => savedRestaurant = r), Arg.Any<CancellationToken>());
+
+        await _handler.Handle(new CreateRestaurantCommand("default_diner"), CancellationToken.None);
+
+        var reservations = savedRestaurant!.Movement.Reservations;
+        foreach (var member in savedRestaurant.StaffRoster.Staff)
+        {
+            reservations.ParkedCellOf(MovementIds.ForStaff(member.StaffId)).Should().Be(member.Position);
+            reservations.IsFree(member.Position, tick: 1, entityId: 999).Should().BeFalse();
+        }
+    }
+
+    [Fact]
+    public async Task Handle_RejectsALayoutThatPutsTwoStaffOnOneSpot_AndCreatesNothingAsync()
+    {
+        var spots = DefaultSpots();
+        spots[StaffRole.Waiter] = new[] { new GridPosition(8, 3), new GridPosition(5, 4) };   // (8,3) is also the host's
+        _presetRepository.GetAsync("default_diner", Arg.Any<CancellationToken>()).Returns(BuildConfig());
+        _layoutRepository.GetByIdAsync("default_diner_layout", Arg.Any<CancellationToken>()).Returns(BuildLayout(spots));
+
+        var result = await _handler.Handle(new CreateRestaurantCommand("default_diner"), CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Contain("(8,3)");
+        await _repository.DidNotReceiveWithAnyArgs().SaveAsync(default!, default);
     }
 
     [Fact]

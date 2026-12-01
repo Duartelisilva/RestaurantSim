@@ -3,6 +3,7 @@ using RestaurantSim.Application.Common;
 using RestaurantSim.Domain;
 using RestaurantSim.Domain.Abstractions;
 using RestaurantSim.Domain.Floor;
+using RestaurantSim.Domain.Movement;
 using RestaurantSim.Domain.Scheduling;
 using RestaurantSim.Domain.Staff;
 using RestaurantSim.Domain.Statistics;
@@ -69,6 +70,10 @@ public sealed class CreateRestaurantCommandHandler : IRequestHandler<CreateResta
             DailyStats = new DailyStatsAccumulator { ReputationAtDayStart = config.ReputationStart }
         };
 
+        // Everybody starts standing on their idle spot — which means they block that cell.
+        foreach (var member in restaurant.StaffRoster.Staff)
+            restaurant.Movement.Reservations.Park(member.Position, MovementIds.ForStaff(member.StaffId));
+
         await _repository.SaveAsync(restaurant, cancellationToken);
 
         return Result<Guid>.Success(restaurant.RestaurantId);
@@ -111,6 +116,12 @@ public sealed class CreateRestaurantCommandHandler : IRequestHandler<CreateResta
                 });
             }
         }
+
+        // Two people cannot stand on one cell (persons are 1x1, mechanics doc §9).
+        var shared = staff.GroupBy(s => s.Position).FirstOrDefault(g => g.Count() > 1);
+        if (shared is not null)
+            return Result<List<StaffMember>>.Failure(
+                $"Layout '{config.TableLayoutId}' puts {shared.Count()} staff on the idle spot ({shared.Key.X},{shared.Key.Y}).");
 
         return Result<List<StaffMember>>.Success(staff);
     }

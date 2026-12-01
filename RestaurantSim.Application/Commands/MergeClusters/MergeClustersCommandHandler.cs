@@ -53,6 +53,9 @@ public sealed class MergeClustersCommandHandler : IRequestHandler<MergeClustersC
         if (plan is null)
             return Result.Failure("These clusters cannot be merged (there is no way to push them together).");
 
+        if (!MovementGuards.TablesCanSlide(restaurant, plan.Moves))
+            return Result.Failure("A person is in the way of the tables.");
+
         // ---- everything checked; commit ----
         var durationTicks = TableMoveTiming.DurationTicks(plan.Moves, config);
         var arrivalTick = restaurant.SimulationTick + durationTicks;

@@ -2,6 +2,7 @@ using RestaurantSim.Domain.CustomerService;
 using RestaurantSim.Domain.Events;
 using RestaurantSim.Domain.Floor;
 using RestaurantSim.Domain.KitchenOps;
+using RestaurantSim.Domain.Movement;
 using RestaurantSim.Domain.Staff;
 using RestaurantSim.Domain.Statistics;
 
@@ -109,6 +110,10 @@ public sealed class Restaurant
         [AutoManagerSystem.WaiterActions] = true,
         [AutoManagerSystem.TaskPriority] = true
     };
+
+    // Who is walking where and who is standing where (mechanics doc §9). Held here, inside the
+    // aggregate, so the per-restaurant lock protects it and it dies with the restaurant.
+    public MovementState Movement { get; init; } = new();
 
     // New — running daily totals, fed by BillPaidStatsHandler/GroupLeftStatsHandler
     // and per-tick occupancy sampling, reset by EndDayCommand each day.

@@ -4,6 +4,7 @@ using RestaurantSim.Application.AutoManager;
 using RestaurantSim.Application.Commands.AdvanceCleaningProgress;
 using RestaurantSim.Application.Commands.AdvanceDining;
 using RestaurantSim.Application.Commands.AdvanceKitchen;
+using RestaurantSim.Application.Commands.AdvanceMovement;
 using RestaurantSim.Application.Commands.AdvanceMood;
 using RestaurantSim.Application.Commands.AdvanceStaffShift;
 using RestaurantSim.Application.Commands.AdvanceTableMoves;
@@ -63,6 +64,7 @@ public sealed class RestaurantTickProcessor
         await _repository.SaveAsync(restaurant, cancellationToken);
 
         await TryDispatchAsync(new AdvanceTableMovesCommand(restaurant.RestaurantId), restaurant.RestaurantId, cancellationToken);
+        await TryDispatchAsync(new AdvanceMovementCommand(restaurant.RestaurantId), restaurant.RestaurantId, cancellationToken);
         await TryDispatchAsync(new AdvanceKitchenCommand(restaurant.RestaurantId), restaurant.RestaurantId, cancellationToken);
         await TryDispatchAsync(new AdvanceDiningCommand(restaurant.RestaurantId), restaurant.RestaurantId, cancellationToken);
         await TryDispatchAsync(new SpawnArrivalCommand(restaurant.RestaurantId), restaurant.RestaurantId, cancellationToken);
