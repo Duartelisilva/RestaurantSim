@@ -11,6 +11,12 @@ public static class MovementTiming
     // Placeholder, pending playtesting.
     public const float DefaultSecondsPerCell = 1f;
 
+    // How long a target nobody could reach is left alone before the next attempt. Placeholder.
+    public const float DefaultUnreachableRetrySeconds = 5f;
+
+    public static long UnreachableRetryTicks(RestaurantConfig config) =>
+        TickRates.SecondsToTicks(config.UnreachableTargetRetrySeconds ?? DefaultUnreachableRetrySeconds, config.TicksPerRealSecond);
+
     public static float SecondsPerCell(RestaurantConfig config) => config.StaffSecondsPerCell ?? DefaultSecondsPerCell;
 
     public static int TicksPerCell(RestaurantConfig config, StaffMember staff)

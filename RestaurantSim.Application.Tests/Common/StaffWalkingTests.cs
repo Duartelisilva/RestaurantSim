@@ -94,14 +94,37 @@ public class StaffWalkingTests
     }
 
     [Fact]
-    public void StartingAWalkWhileWalking_IsABug()
+    public void StartingAWalkWhileWalking_ReplansFromTheCellReached_AndDropsTheOldPath()
     {
         var busser = TestStaff.Standing(_restaurant, 1, StaffRole.Busser, P(0, 1));
-        StaffWalking.Start(_restaurant, _config, busser, AccessAround(3));
+        var first = StaffWalking.Start(_restaurant, _config, busser, new[] { P(5, 1) });
+        _restaurant.SimulationTick = 102;                       // two cells on
+        var reached = first.Walk!.CellAt(102);
 
-        var act = () => StaffWalking.Start(_restaurant, _config, busser, AccessAround(1));
+        var second = StaffWalking.Start(_restaurant, _config, busser, new[] { P(0, 2) });   // changed its mind
 
-        act.Should().Throw<InvalidOperationException>();
+        second.Outcome.Should().Be(WalkOutcome.Started);
+        second.Walk!.Path.Start.Should().Be(new PathStep(reached, 102));
+        busser.Walk.Should().BeSameAs(second.Walk);
+        busser.Position.Should().Be(reached);
+        _restaurant.Movement.Reservations.IsFree(P(5, 1), 105, entityId: 2).Should().BeTrue();   // the old destination is free again
+    }
+
+    [Fact]
+    public void AlreadyAtAGoalWhileWalking_StopsAndStandsThere()
+    {
+        var busser = TestStaff.Standing(_restaurant, 1, StaffRole.Busser, P(0, 1));
+        var first = StaffWalking.Start(_restaurant, _config, busser, new[] { P(5, 1) });
+        _restaurant.SimulationTick = 102;
+        var reached = first.Walk!.CellAt(102);
+
+        var result = StaffWalking.Start(_restaurant, _config, busser, new[] { reached });
+
+        result.Outcome.Should().Be(WalkOutcome.AlreadyThere);
+        busser.Walk.Should().BeNull();
+        busser.Position.Should().Be(reached);
+        _restaurant.Movement.Reservations.ParkedCellOf(1).Should().Be(reached);
+        _restaurant.Movement.Reservations.IsFree(P(5, 1), 105, entityId: 2).Should().BeTrue();
     }
 
     [Fact]

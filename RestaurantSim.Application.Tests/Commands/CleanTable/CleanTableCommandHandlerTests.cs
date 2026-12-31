@@ -1,3 +1,5 @@
+using RestaurantSim.Application.Tests.Support;
+using MediatR;
 using FluentAssertions;
 using NSubstitute;
 using RestaurantSim.Application.Commands.CleanTable;
@@ -16,7 +18,7 @@ public class CleanTableCommandHandlerTests
 
     public CleanTableCommandHandlerTests()
     {
-        _handler = new CleanTableCommandHandler(_repository);
+        _handler = new CleanTableCommandHandler(_repository, PresetsWithConfig(), Substitute.For<IPublisher>());
     }
 
     [Fact]
@@ -80,5 +82,12 @@ public class CleanTableCommandHandlerTests
         restaurant.StaffRoster.Staff.Add(busser);
 
         return (restaurant, busser, table);
+    }
+
+    private static IPresetRepository<RestaurantConfig> PresetsWithConfig()
+    {
+        var presets = Substitute.For<IPresetRepository<RestaurantConfig>>();
+        presets.GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(TestRestaurantConfig.Build());
+        return presets;
     }
 }

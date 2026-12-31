@@ -31,6 +31,7 @@ public static class DefaultDinerConfigSeed
         PatienceDecayBaseline = null, // open, pending playtesting (presets doc)
         ReinformMoodPenalty = null, // open, pending playtesting
         PreOpeningLeadMinutes = 0, // the first day starts exactly at Opening (12:00), no pre-opening wait
+        UnreachableTargetRetrySeconds = 5f, // placeholder: how long a target nobody can reach is left alone
         StaffSecondsPerCell = 1f, // placeholder, pending playtesting; below 1 s needs TicksPerRealSecond > 1
         MaxMergeGapCells = 1, // "nearby only": tables one empty cell apart can be slid together (mechanics doc §18)
         TableMoveSecondsPerCell = 2f, // first-pass, "fairly short"; pending playtesting

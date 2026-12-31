@@ -86,12 +86,16 @@ public sealed class RestaurantConfig
     // fields above: no gap = tables must already touch; seconds per cell falls back to
     // TableMoveTiming.DefaultSecondsPerCell. Both are pending playtesting.
     public int? MaxMergeGapCells { get; init; }
-
+        
     // Movement (mechanics doc §8-9, draft). Seconds a staff member of average Speed needs for one
     // orthogonal step; nullable with a code fallback (MovementTiming.DefaultSecondsPerCell). A
     // PLACEHOLDER until playtesting. Note the tick resolution: at TicksPerRealSecond = 1 nothing
     // can be faster than one cell per tick.
     public float? StaffSecondsPerCell { get; init; }
+
+    // Seconds a task target nobody could walk to is left alone before the next attempt (fallback
+    // MovementTiming.DefaultUnreachableRetrySeconds). A PLACEHOLDER until playtesting.
+    public float? UnreachableTargetRetrySeconds { get; init; }
     public float? TableMoveSecondsPerCell { get; init; }
 
     // New — not in entity doc §22. Business logic §1.2 references this threshold
