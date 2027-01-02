@@ -39,6 +39,7 @@ public sealed class EngineSession : IDisposable
         _engine.ClusterSplit += OnClusterSplit;
         _engine.TableMoveCompleted += OnTableMoveCompleted;
         _engine.StaffStateChanged += OnStaffStateChanged;
+        _engine.MovementStarted += OnMovementStarted;
         _engine.GroupLeft += OnGroupLeft;
         _engine.TableCleaned += OnTableCleaned;
         _engine.BillPaid += OnBillPaid;
@@ -228,6 +229,9 @@ public sealed class EngineSession : IDisposable
     // and the floor show it.
     private void OnStaffStateChanged(StaffStateChangedDto dto) => _store.Apply(dto);
 
+    // No log line either: walking is what the floor shows.
+    private void OnMovementStarted(MovementStartedDto dto) => _store.Apply(dto);
+
     private void OnGroupDiningStageChanged(GroupDiningStageChangedDto dto)
     {
         if (_store.Apply(dto))
@@ -275,6 +279,7 @@ public sealed class EngineSession : IDisposable
         _engine.ClusterSplit -= OnClusterSplit;
         _engine.TableMoveCompleted -= OnTableMoveCompleted;
         _engine.StaffStateChanged -= OnStaffStateChanged;
+        _engine.MovementStarted -= OnMovementStarted;
         _engine.GroupLeft -= OnGroupLeft;
         _engine.TableCleaned -= OnTableCleaned;
         _engine.BillPaid -= OnBillPaid;

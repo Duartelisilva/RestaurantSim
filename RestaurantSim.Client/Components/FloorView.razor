@@ -44,7 +44,12 @@
         @* Staff: one small circle each, on the spot they stand on. *@
         @foreach (var st in s.Staff)
         {
-            <g class="staff @StaffLabels.RoleClass(st.Role) @StaffLabels.StateClass(st.State)">
+            var walk = StaffMotions is not null && StaffMotions.TryGetValue(st.StaffId, out var motion) ? motion : null;
+            if (walk is not null)
+            {
+                <style>@((MarkupString)WalkAnimation.Keyframes(st.StaffId, walk, Cell))</style>
+            }
+            <g class="staff @StaffLabels.RoleClass(st.Role) @StaffLabels.StateClass(st.State)" style="@(walk is null ? null : WalkAnimation.Style(st.StaffId, walk))">
                 <title>@StaffLabels.Summary(st)</title>
                 <circle cx="@(st.Position.X * Cell + Cell / 2)" cy="@(st.Position.Y * Cell + Cell / 2)" r="@StaffRadius" />
                 <text x="@(st.Position.X * Cell + Cell / 2)" y="@(st.Position.Y * Cell + Cell / 2)">@StaffLabels.Initial(st.Role)</text>
@@ -63,6 +68,10 @@
     // Tables currently sliding, by table id (RestaurantStore.Motions).
     [Parameter]
     public IReadOnlyDictionary<int, TableMotion>? Motions { get; set; }
+
+    // Staff currently walking, by staff id (RestaurantStore.StaffMotions).
+    [Parameter]
+    public IReadOnlyDictionary<int, StaffMotion>? StaffMotions { get; set; }
 
     // Assumes Position is the top-left cell of the hitbox, Y growing downwards.
     private RenderFragment Box(string css, GridPointDto pos, GridSizeDto size, string label, string? detail = null, string? tooltip = null, string? slide = null) => @<g class="@(slide is null ? null : "table-slide")" style="@slide">

@@ -19,13 +19,38 @@ public sealed class RestaurantStore
     // fresh snapshot (join / reconnect) shows tables where they are, with no animation.
     public IReadOnlyDictionary<int, TableMotion> Motions { get; private set; } = new Dictionary<int, TableMotion>();
 
+    // Staff currently walking, by staff id — what the floor view animates. Client-only, like Motions.
+    public IReadOnlyDictionary<int, StaffMotion> StaffMotions { get; private set; } = new Dictionary<int, StaffMotion>();
+
     public event Action? Changed;
 
     public void Load(RestaurantSnapshotDto snapshot)
     {
         Snapshot = snapshot;
         Motions = new Dictionary<int, TableMotion>();
+        StaffMotions = new Dictionary<int, StaffMotion>();
         Changed?.Invoke();
+    }
+
+    // A staff member was given a path: they now stand at its end (like a sliding table, the snapshot
+    // shows the destination) and the floor view animates the walk. Customers (negative ids) come
+    // with M3; a staff member the client does not know is ignored.
+    public bool Apply(MovementStartedDto e)
+    {
+        if (!TryGetCurrent(e.Tick, out var s))
+            return false;
+
+        if (e.EntityId <= 0 || e.Steps.Count == 0 || s.Staff.All(m => m.StaffId != e.EntityId))
+            return true;
+
+        var end = e.Steps[^1].Cell;
+        var seconds = e.DurationTicks / (double)Math.Max(1, s.TicksPerRealSecond);
+        var motions = StaffMotions.ToDictionary(m => m.Key, m => m.Value);
+        motions[e.EntityId] = new StaffMotion(e.Steps, e.StartTick, e.DurationTicks, seconds);
+        StaffMotions = motions;
+
+        Commit(s with { Staff = s.Staff.Select(m => m.StaffId == e.EntityId ? m with { Position = end } : m).ToList() });
+        return true;
     }
 
     // Absolute state of one staff member. A staff member the client does not know (hired after
